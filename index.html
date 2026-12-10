@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hz Tone Player</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef3ef;--surface:#fff;--text:#14302d;--muted:#5a736e;--accent:#1f7a66;--on:#fff;--line:#cfdcd6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c1e;--surface:#172a2c;--text:#e6eeea;--muted:#8fa7a2;--accent:#7fd1b9;--on:#0f1c1e;--line:#294143;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c1e;--surface:#172a2c;--text:#e6eeea;--muted:#8fa7a2;--accent:#7fd1b9;--on:#0f1c1e;--line:#294143;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 "Figtree",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 2px}
+p{margin:0}
+.sub,.note{color:var(--muted);font-size:14px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0;margin:12px 0 8px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{font-size:14px;color:var(--muted)}
+input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+select,button{font:inherit;color:var(--text)}
+select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.stop{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+section{margin-top:28px}
+.tools{display:flex;gap:8px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tone{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:64px}
+.tone b{display:block;font-size:18px}
+.tone span{font-size:13px;color:var(--muted)}
+.tone[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.tone[aria-pressed=true],.tone[aria-pressed=true] span{color:var(--on)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.warn{margin-top:28px;border-left:3px solid var(--accent);padding-left:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hz Tone Player</h1>
+<p class="sub">Tap a tone to start it. Tap again to stop. Tones can be layered.</p>
+
+<div class="bar">
+  <div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="15"><button class="stop" id="stopAll">Stop all</button></div>
+  <div class="row"><label for="timer">Sleep timer</label>
+    <select id="timer"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+    <label for="step">Sequence step</label>
+    <select id="step"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="60">60 sec</option></select></div>
+</div>
+
+<div id="groups"></div>
+
+<p class="warn note">Start with low volume. The healing and “Schumann” claims have little scientific support; slow, calm sound mainly helps through relaxation. Binaural beats need stereo headphones.</p>
+</main>
+
+<script>
+const GROUPS=[
+ {id:'solf',title:'Solfeggio tones',desc:'Pure sine tones with their claimed purposes.',type:'pure',items:[
+  [174,'Pain relief'],[285,'Tissue repair'],[396,'Release fear'],[417,'Change'],[432,'Calm tuning'],
+  [528,'“Love” tone'],[639,'Relationships'],[741,'Clarity'],[852,'Intuition'],[963,'Spiritual']]},
+ {id:'sch',title:'Schumann resonances',desc:'These are below hearing range, so each plays as a soft 160 Hz tone pulsing at the Schumann rate.',type:'iso',items:[
+  [7.83,'Calm, grounding, sleep'],[14.3,'Alert focus, clear thinking'],[20.8,'Mental energy, active learning'],[27.3,'Drive, problem solving'],[33.8,'Peak awareness, insight']]},
+ {id:'bin',title:'Brainwave binaural beats',desc:'A 200 Hz tone in one ear and 200 Hz plus the beat in the other. Use headphones.',type:'bin',items:[
+  [2,'Delta · deep sleep'],[6,'Theta · meditation'],[10,'Alpha · relaxed focus'],[20,'Beta · alertness'],[40,'Gamma · processing']]},
+ {id:'elf',title:'Extra ELF tones',desc:'Pulsed at 19 and 20 Hz, played as a soft 160 Hz tone. Both fall in the beta range, which is linked to alertness. The benefits are claimed, not proven.',type:'iso',items:[[19,'Beta range · alertness'],[20,'Beta range · alertness']]},
+ {id:'ref',title:'Reference',desc:'Standard concert pitch.',type:'pure',items:[[440,'Concert A4']]}
+];
+let ctx,master,voices=new Map(),seq=null,sleepT=null;
+const $=s=>document.querySelector(s);
+const LEVEL=.35;
+
+function init(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=$('#vol').value/100;
+  const lim=ctx.createDynamicsCompressor();
+  master.connect(lim);lim.connect(ctx.destination);
+}
+function rebalance(){
+  const n=Math.max(voices.size,1);
+  voices.forEach(v=>v.out.gain.setTargetAtTime(LEVEL/Math.sqrt(n),ctx.currentTime,.2));
+}
+function start(key,type,f){
+  init();ctx.resume();
+  if(voices.has(key))return;
+  const out=ctx.createGain();out.gain.value=0;out.connect(master);
+  const nodes=[];
+  const osc=(fr)=>{const o=ctx.createOscillator();o.type='sine';o.frequency.value=fr;nodes.push(o);return o};
+  if(type==='pure'){const o=osc(f);o.connect(out);o.start()}
+  else if(type==='iso'){
+    const c=osc(160),am=ctx.createGain(),lfo=osc(f),lg=ctx.createGain();
+    am.gain.value=.5;lg.gain.value=.5;
+    lfo.connect(lg);lg.connect(am.gain);c.connect(am);am.connect(out);c.start();lfo.start();nodes.push(am,lg);
+  }else{
+    const m=ctx.createChannelMerger(2),l=osc(200),r=osc(200+f);
+    l.connect(m,0,0);r.connect(m,0,1);m.connect(out);l.start();r.start();nodes.push(m);
+  }
+  voices.set(key,{out,nodes});rebalance();mark(key,true);
+}
+function stop(key){
+  const v=voices.get(key);if(!v)return;
+  voices.delete(key);mark(key,false);
+  v.out.gain.setTargetAtTime(0,ctx.currentTime,.15);
+  setTimeout(()=>{v.nodes.forEach(n=>{try{n.stop&&n.stop()}catch(e){}n.disconnect()});v.out.disconnect()},900);
+  rebalance();
+}
+function stopAll(){cancelSeq();[...voices.keys()].forEach(stop)}
+function mark(key,on){const b=document.querySelector(`[data-key="${key}"]`);if(b)b.setAttribute('aria-pressed',on)}
+function cancelSeq(){if(seq){clearTimeout(seq);seq=null}}
+function sequence(g){
+  stopAll();let i=0;
+  const next=()=>{
+    [...voices.keys()].forEach(stop);
+    const [f]=g.items[i%g.items.length];
+    start(g.id+f,g.type,f);i++;
+    seq=setTimeout(next,$('#step').value*1000);
+  };
+  next();
+}
+function layer(g){cancelSeq();g.items.forEach(([f])=>start(g.id+f,g.type,f))}
+
+const root=$('#groups');
+GROUPS.forEach(g=>{
+  const s=document.createElement('section');
+  s.innerHTML=`<h2>${g.title}</h2><p class="note">${g.desc}</p>
+  <div class="tools"><button class="ghost" data-act="seq">Play in sequence</button><button class="ghost" data-act="layer">Layer all</button></div>
+  <div class="grid"></div>`;
+  const grid=s.querySelector('.grid');
+  g.items.forEach(([f,label])=>{
+    const b=document.createElement('button');
+    b.className='tone';b.dataset.key=g.id+f;b.setAttribute('aria-pressed','false');
+    b.innerHTML=`<b>${f} Hz</b><span>${label}</span>`;
+    b.onclick=()=>{cancelSeq();voices.has(g.id+f)?stop(g.id+f):start(g.id+f,g.type,f)};
+    grid.appendChild(b);
+  });
+  s.querySelector('[data-act=seq]').onclick=()=>sequence(g);
+  s.querySelector('[data-act=layer]').onclick=()=>layer(g);
+  root.appendChild(s);
+});
+$('#vol').oninput=e=>{if(master)master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,.05)};
+$('#stopAll').onclick=stopAll;
+$('#timer').onchange=e=>{
+  clearTimeout(sleepT);const m=+e.target.value;
+  if(m)sleepT=setTimeout(()=>{stopAll();$('#timer').value='0'},m*60000);
+};
+</script>
+</body>
+</html>
