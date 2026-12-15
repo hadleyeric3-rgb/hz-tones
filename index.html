@@ -7,39 +7,146 @@
 <title>Hz Tone Player</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
-:root{--bg:#eef3ef;--surface:#fff;--text:#14302d;--muted:#5a736e;--accent:#1f7a66;--on:#fff;--line:#cfdcd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c1e;--surface:#172a2c;--text:#e6eeea;--muted:#8fa7a2;--accent:#7fd1b9;--on:#0f1c1e;--line:#294143;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1c1e;--surface:#172a2c;--text:#e6eeea;--muted:#8fa7a2;--accent:#7fd1b9;--on:#0f1c1e;--line:#294143;color-scheme:dark}
+:root{
+--bg:#eef3ef;
+--surface:#fff;
+--text:#14302d;
+--muted:#5a736e;
+--accent:#1f7a66;
+--on:#fff;
+--line:#cfdcd6;
+box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);
+padding-bottom:env(safe-area-inset-bottom,0px);
+color-scheme:light
+}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]){
+--bg:#0f1c1e;
+--surface:#172a2c;
+--text:#e6eeea;
+--muted:#8fa7a2;
+--accent:#7fd1b9;
+--on:#0f1c1e;
+--line:#294143;
+color-scheme:dark
+}}
+:root[data-theme="dark"]{
+--bg:#0f1c1e;
+--surface:#172a2c;
+--text:#e6eeea;
+--muted:#8fa7a2;
+--accent:#7fd1b9;
+--on:#0f1c1e;
+--line:#294143;
+color-scheme:dark
+}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.5 "Figtree",system-ui,sans-serif}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:400 16px/1.5 "Figtree",system-ui,sans-serif
+}
 main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.01em}
 h2{font-size:19px;margin:0 0 2px}
 p{margin:0}
 .sub,.note{color:var(--muted);font-size:14px}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0;margin:12px 0 8px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.bar{
+position:sticky;
+top:env(safe-area-inset-top,0px);
+z-index:5;
+background:var(--bg);
+padding:12px 0;
+margin:12px 0 8px;
+border-bottom:1px solid var(--line);
+display:grid;
+gap:10px
+}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 label{font-size:14px;color:var(--muted)}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
-select,button{font:inherit;color:var(--text)}
-select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
-.stop{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+select,button,input{font:inherit;color:var(--text)}
+select{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:8px;
+padding:8px
+}
+input[type=text]{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:8px;
+padding:9px 12px;
+width:100%;
+min-width:0
+}
+.ghost{
+background:transparent;
+border:1px solid var(--line);
+border-radius:8px;
+padding:8px 12px;
+cursor:pointer
+}
+.stop{
+background:var(--accent);
+color:var(--on);
+border:0;
+border-radius:8px;
+padding:8px 14px;
+font-weight:600;
+cursor:pointer
+}
 section{margin-top:28px}
-.tools{display:flex;gap:8px;margin:10px 0}
+.tools{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.tone{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:64px}
+.tone{
+text-align:left;
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:10px;
+padding:10px 12px;
+cursor:pointer;
+min-height:64px
+}
 .tone b{display:block;font-size:18px}
 .tone span{font-size:13px;color:var(--muted)}
-.tone[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
-.tone[aria-pressed=true],.tone[aria-pressed=true] span{color:var(--on)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.warn{margin-top:28px;border-left:3px solid var(--accent);padding-left:12px}
+.tone[aria-pressed=true]{
+background:var(--accent);
+border-color:var(--accent)
+}
+.tone[aria-pressed=true],
+.tone[aria-pressed=true] span{color:var(--on)}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible{
+outline:3px solid var(--accent);
+outline-offset:2px
+}
+.warn{
+margin-top:28px;
+border-left:3px solid var(--accent);
+padding-left:12px
+}
+.preset-panel{
+background:var(--surface);
+border:1px solid var(--line);
+border-radius:12px;
+padding:14px;
+margin-top:24px
+}
+.preset-panel h2{margin-bottom:5px}
+.preset-controls{display:grid;gap:10px;margin-top:12px}
+.preset-controls .row>*{flex:1}
+.preset-status{min-height:21px;margin-top:8px}
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>Hz Tone Player</h1>
 <p class="sub">Tap a tone to start it. Tap again to stop. Tones can be layered.</p>
 
@@ -49,6 +156,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <input id="vol" type="range" min="0" max="100" value="15">
 <button class="stop" id="stopAll">Stop all</button>
 </div>
+
 <div class="row">
 <label for="timer">Sleep timer</label>
 <select id="timer">
@@ -57,6 +165,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 <option value="30">30 min</option>
 <option value="60">60 min</option>
 </select>
+
 <label for="step">Sequence step</label>
 <select id="step">
 <option value="20">20 sec</option>
@@ -68,9 +177,49 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 
 <div id="groups"></div>
 
-<p class="warn note">
-Start with low volume. Healing and Schumann claims have little scientific support. Sound may help relaxation, but sound frequencies have not been shown to grow or repair muscle, rebuild cartilage, increase collagen, or treat arthritis. Audio frequencies have not been proven to prevent, treat, or cure cancer, kill cancer cells, or shrink tumors. Do not delay or replace cancer screening or medical treatment with sound therapy. Binaural beats require stereo headphones.
+<!-- Persistent preset manager -->
+<div class="preset-panel" id="presetPanel">
+<h2>Saved presets</h2>
+<p class="note">
+Save, restore, and manage your tone combinations.
+Presets are stored locally on this device.
 </p>
+
+<div class="preset-controls">
+<div class="row">
+<select id="presetSelect" aria-label="Choose a preset">
+<option value="">Choose a preset</option>
+</select>
+</div>
+
+<div class="row">
+<input
+id="presetName"
+type="text"
+maxlength="40"
+placeholder="Name your preset"
+aria-label="Preset name">
+</div>
+
+<div class="row">
+<button class="ghost" id="savePreset">Save current tones</button>
+<button class="ghost" id="loadPreset">Load preset</button>
+<button class="ghost" id="deletePreset">Delete saved</button>
+</div>
+</div>
+
+<p id="presetStatus" class="note preset-status" aria-live="polite"></p>
+</div>
+
+<p class="warn note">
+Start with low volume. Healing and Schumann claims have little scientific support.
+Sound may help relaxation, but sound frequencies have not been shown to grow or
+repair muscle, rebuild cartilage, increase collagen, or treat arthritis.
+Audio frequencies have not been proven to prevent, treat, or cure cancer,
+kill cancer cells, or shrink tumors. Do not delay or replace cancer screening
+or medical treatment with sound therapy. Binaural beats require stereo headphones.
+</p>
+
 </main>
 
 <script>
@@ -175,15 +324,122 @@ items:[
 ]}
 ];
 
-let ctx,master,voices=new Map(),seq=null,sleepT=null;
+// Built-in presets
+const BUILTIN_PRESETS={
+relaxation:{
+name:'Relaxation',
+tones:['recovery432','recovery528']
+},
+sleep:{
+name:'Sleep',
+tones:['delta0.5','delta1','bin2']
+},
+meditation:{
+name:'Meditation',
+tones:['bin6','bin10']
+},
+recovery:{
+name:'Recovery listening',
+tones:['recovery432','recovery528','bin6']
+},
+cancerSupport:{
+name:'Cancer care relaxation',
+tones:[
+'cancer-support174',
+'cancer-support432',
+'cancer-binaural6'
+]
+}
+};
+
+// Persistent preset storage
+const PRESET_STORAGE_KEY='hz-tone-player.presets.v1';
+
+let ctx,master;
+let voices=new Map();
+let seq=null;
+let sleepT=null;
+
 const $=s=>document.querySelector(s);
 const LEVEL=.35;
 
+function getSavedPresets(){
+try{
+const data=JSON.parse(
+localStorage.getItem(PRESET_STORAGE_KEY)||'{}'
+);
+return data&&typeof data==='object'&&!Array.isArray(data)
+?data:{};
+}catch(e){
+return {};
+}
+}
+
+function persistPresets(data){
+try{
+localStorage.setItem(
+PRESET_STORAGE_KEY,
+JSON.stringify(data)
+);
+return true;
+}catch(e){
+$('#presetStatus').textContent=
+'Unable to save presets. Device storage may be full or unavailable.';
+return false;
+}
+}
+
+function refreshPresetList(){
+const select=$('#presetSelect');
+select.innerHTML='<option value="">Choose a preset</option>';
+
+const built=document.createElement('optgroup');
+built.label='Built-in presets';
+
+Object.entries(BUILTIN_PRESETS).forEach(([id,p])=>{
+const option=document.createElement('option');
+option.value='builtin:'+id;
+option.textContent=p.name;
+built.appendChild(option);
+});
+
+select.appendChild(built);
+
+const saved=getSavedPresets();
+const custom=document.createElement('optgroup');
+custom.label='My saved presets';
+
+Object.entries(saved).forEach(([id,p])=>{
+const option=document.createElement('option');
+option.value='saved:'+id;
+option.textContent=p.name||id;
+custom.appendChild(option);
+});
+
+if(custom.children.length){
+select.appendChild(custom);
+}
+}
+
+function findTone(key){
+for(const group of GROUPS){
+for(const [frequency] of group.items){
+if(group.id+frequency===key){
+return {group,frequency};
+}
+}
+}
+return null;
+}
+
 function init(){
 if(ctx)return;
+
 ctx=new(window.AudioContext||window.webkitAudioContext)();
+
 master=ctx.createGain();
 master.gain.value=$('#vol').value/100;
+
 const lim=ctx.createDynamicsCompressor();
 master.connect(lim);
 lim.connect(ctx.destination);
@@ -191,17 +447,36 @@ lim.connect(ctx.destination);
 
 function rebalance(){
 const n=Math.max(voices.size,1);
-voices.forEach(v=>v.out.gain.setTargetAtTime(LEVEL/Math.sqrt(n),ctx.currentTime,.2));
+
+voices.forEach(v=>{
+v.out.gain.setTargetAtTime(
+LEVEL/Math.sqrt(n),
+ctx.currentTime,
+.2
+);
+});
+}
+
+function mark(key,on){
+const b=document.querySelector(
+`[data-key="${key}"]`
+);
+
+if(b){
+b.setAttribute('aria-pressed',String(on));
+}
 }
 
 function start(key,type,f){
 init();
 ctx.resume();
+
 if(voices.has(key))return;
 
 const out=ctx.createGain();
 out.gain.value=0;
 out.connect(master);
+
 const nodes=[];
 
 const osc=fr=>{
@@ -216,33 +491,43 @@ if(type==='pure'){
 const o=osc(f);
 o.connect(out);
 o.start();
+
 }else if(type==='iso'){
 const c=osc(160);
 const am=ctx.createGain();
 const lfo=osc(f);
 const lg=ctx.createGain();
+
 am.gain.value=.5;
 lg.gain.value=.5;
+
 lfo.connect(lg);
 lg.connect(am.gain);
 c.connect(am);
 am.connect(out);
+
 c.start();
 lfo.start();
+
 nodes.push(am,lg);
+
 }else{
 const m=ctx.createChannelMerger(2);
 const l=osc(200);
 const r=osc(200+f);
+
 l.connect(m,0,0);
 r.connect(m,0,1);
 m.connect(out);
+
 l.start();
 r.start();
+
 nodes.push(m);
 }
 
 voices.set(key,{out,nodes});
+
 rebalance();
 mark(key,true);
 }
@@ -250,29 +535,31 @@ mark(key,true);
 function stop(key){
 const v=voices.get(key);
 if(!v)return;
+
 voices.delete(key);
 mark(key,false);
-v.out.gain.setTargetAtTime(0,ctx.currentTime,.15);
+
+v.out.gain.setTargetAtTime(
+0,
+ctx.currentTime,
+.15
+);
 
 setTimeout(()=>{
 v.nodes.forEach(n=>{
-try{n.stop&&n.stop()}catch(e){}
+try{
+if(n.stop)n.stop();
+}catch(e){}
+
+try{
 n.disconnect();
+}catch(e){}
 });
+
 v.out.disconnect();
 },900);
 
 rebalance();
-}
-
-function stopAll(){
-cancelSeq();
-[...voices.keys()].forEach(stop);
-}
-
-function mark(key,on){
-const b=document.querySelector(`[data-key="${key}"]`);
-if(b)b.setAttribute('aria-pressed',on);
 }
 
 function cancelSeq(){
@@ -282,24 +569,43 @@ seq=null;
 }
 }
 
+function stopAll(){
+cancelSeq();
+[...voices.keys()].forEach(stop);
+}
+
 function sequence(g){
 stopAll();
+
 let i=0;
+
 const next=()=>{
 [...voices.keys()].forEach(stop);
+
 const [f]=g.items[i%g.items.length];
+
 start(g.id+f,g.type,f);
+
 i++;
-seq=setTimeout(next,$('#step').value*1000);
+
+seq=setTimeout(
+next,
+Number($('#step').value)*1000
+);
 };
+
 next();
 }
 
 function layer(g){
 cancelSeq();
-g.items.forEach(([f])=>start(g.id+f,g.type,f));
+
+g.items.forEach(([f])=>{
+start(g.id+f,g.type,f);
+});
 }
 
+// Render tone groups
 const root=$('#groups');
 
 GROUPS.forEach(g=>{
@@ -319,38 +625,227 @@ const grid=s.querySelector('.grid');
 
 g.items.forEach(([f,label])=>{
 const b=document.createElement('button');
+
 b.className='tone';
 b.dataset.key=g.id+f;
 b.setAttribute('aria-pressed','false');
-b.innerHTML=`<b>${f} Hz</b><span>${label}</span>`;
+
+const frequency=document.createElement('b');
+frequency.textContent=f+' Hz';
+
+const description=document.createElement('span');
+description.textContent=label;
+
+b.appendChild(frequency);
+b.appendChild(description);
 
 b.onclick=()=>{
 cancelSeq();
-voices.has(g.id+f)?stop(g.id+f):start(g.id+f,g.type,f);
+
+const key=g.id+f;
+
+if(voices.has(key)){
+stop(key);
+}else{
+start(key,g.type,f);
+}
 };
 
 grid.appendChild(b);
 });
 
-s.querySelector('[data-act=seq]').onclick=()=>sequence(g);
-s.querySelector('[data-act=layer]').onclick=()=>layer(g);
+s.querySelector('[data-act=seq]').onclick=()=>{
+sequence(g);
+};
+
+s.querySelector('[data-act=layer]').onclick=()=>{
+layer(g);
+};
+
 root.appendChild(s);
 });
 
-$('#vol').oninput=e=>{
-if(master)master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,.05);
+// Preset application
+function applyPreset(preset){
+if(!preset||!Array.isArray(preset.tones)){
+$('#presetStatus').textContent=
+'Invalid preset configuration.';
+return;
+}
+
+stopAll();
+
+let loaded=0;
+
+preset.tones.forEach(key=>{
+const tone=findTone(key);
+
+if(!tone)return;
+
+start(key,tone.group.type,tone.frequency);
+loaded++;
+});
+
+if(typeof preset.volume==='number'){
+$('#vol').value=Math.max(
+0,
+Math.min(100,preset.volume)
+);
+
+if(master){
+master.gain.setTargetAtTime(
+$('#vol').value/100,
+ctx.currentTime,
+.05
+);
+}
+}
+
+if(preset.step){
+const allowed=['20','30','60'];
+
+if(allowed.includes(String(preset.step))){
+$('#step').value=String(preset.step);
+}
+}
+
+$('#presetStatus').textContent=
+'Loaded '+loaded+' tone(s).';
+}
+
+function saveCurrentPreset(){
+const name=$('#presetName').value.trim();
+
+if(!name){
+$('#presetStatus').textContent=
+'Enter a name for your preset.';
+return;
+}
+
+const tones=[...voices.keys()];
+
+if(!tones.length){
+$('#presetStatus').textContent=
+'Start one or more tones before saving a preset.';
+return;
+}
+
+const saved=getSavedPresets();
+
+const id='custom-'+Date.now();
+
+saved[id]={
+name:name,
+tones:tones,
+volume:Number($('#vol').value),
+step:$('#step').value,
+savedAt:new Date().toISOString()
 };
 
-$('#stopAll').onclick=stopAll;
+if(!persistPresets(saved))return;
 
+refreshPresetList();
+
+$('#presetSelect').value='saved:'+id;
+$('#presetStatus').textContent=
+'Preset saved on this device.';
+
+$('#presetName').value='';
+}
+
+function loadSelectedPreset(){
+const value=$('#presetSelect').value;
+
+if(!value){
+$('#presetStatus').textContent=
+'Choose a preset first.';
+return;
+}
+
+const parts=value.split(':');
+const type=parts[0];
+const id=parts.slice(1).join(':');
+
+if(type==='builtin'){
+applyPreset(BUILTIN_PRESETS[id]);
+
+}else if(type==='saved'){
+const preset=getSavedPresets()[id];
+
+if(preset){
+applyPreset(preset);
+}else{
+$('#presetStatus').textContent=
+'Saved preset not found.';
+}
+}
+}
+
+function deleteSelectedPreset(){
+const value=$('#presetSelect').value;
+
+if(!value||!value.startsWith('saved:')){
+$('#presetStatus').textContent=
+'Choose one of your saved presets to delete.';
+return;
+}
+
+const id=value.slice(6);
+const saved=getSavedPresets();
+
+if(!saved[id]){
+$('#presetStatus').textContent=
+'Preset not found.';
+return;
+}
+
+if(!confirm('Delete this saved preset?'))return;
+
+delete saved[id];
+
+if(!persistPresets(saved))return;
+
+refreshPresetList();
+
+$('#presetStatus').textContent=
+'Saved preset deleted.';
+}
+
+// Volume control
+$('#vol').oninput=e=>{
+if(master){
+master.gain.setTargetAtTime(
+e.target.value/100,
+ctx.currentTime,
+.05
+);
+}
+};
+
+// Sleep timer
 $('#timer').onchange=e=>{
 clearTimeout(sleepT);
-const m=+e.target.value;
-if(m)sleepT=setTimeout(()=>{
+
+const m=Number(e.target.value);
+
+if(m){
+sleepT=setTimeout(()=>{
 stopAll();
 $('#timer').value='0';
 },m*60000);
+}
 };
+
+// Main controls
+$('#stopAll').onclick=stopAll;
+
+// Preset controls
+refreshPresetList();
+
+$('#savePreset').onclick=saveCurrentPreset;
+$('#loadPreset').onclick=loadSelectedPreset;
+$('#deletePreset').onclick=deleteSelectedPreset;
+
 </script>
 </body>
 </html>
