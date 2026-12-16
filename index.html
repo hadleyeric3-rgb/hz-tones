@@ -315,6 +315,29 @@ items:[
 [20,'Beta range · alertness']
 ]},
 {
+id:'workout',
+title:'Active Workout',
+desc:'Binaural beat listening during active exercise. Requires stereo headphones. These tones are not proven to improve exercise performance.',
+type:'bin',
+items:[
+[10,'Alpha · relaxed focus'],
+[14,'Beta · active attention'],
+[16,'Beta · concentration'],
+[18,'Beta · mental engagement'],
+[20,'Beta · alertness']
+]},
+{
+id:'workout-rest',
+title:'Rest Workout',
+desc:'Binaural beat listening during cooldown and rest. Requires stereo headphones. These tones are not proven to accelerate recovery.',
+type:'bin',
+items:[
+[4,'Theta · relaxation'],
+[6,'Theta · calm'],
+[8,'Alpha · relaxed attention'],
+[10,'Alpha · relaxed focus']
+]},
+{
 id:'ref',
 title:'Reference',
 desc:'Standard concert pitch.',
@@ -348,6 +371,25 @@ tones:[
 'cancer-support174',
 'cancer-support432',
 'cancer-binaural6'
+]
+},
+activeWorkout:{
+name:'Active Workout',
+tones:[
+'workout10',
+'workout14',
+'workout16',
+'workout18',
+'workout20'
+]
+},
+restWorkout:{
+name:'Rest Workout',
+tones:[
+'workout-rest4',
+'workout-rest6',
+'workout-rest8',
+'workout-rest10'
 ]
 }
 };
